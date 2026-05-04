@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>K-Duit</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0f1a">
+    <style>
+        /* CSS / UI Profesional (Hitam, Putih, Biru) */
+        :root {
+            --bg-deep: #0a0f1a;      /* Hitam kebiruan sangat gelap (Background utama) */
+            --bg-surface: #151d2d;   /* Biru gelap (Warna Card) */
+            --primary: #2563eb;      /* Biru Azure (Warna tombol & aksen utama) */
+            --primary-hover: #1d4ed8;
+            --text-main: #ffffff;    /* Putih murni */
+            --text-muted: #94a3b8;   /* Abu-abu terang */
+            --border-color: #2e3c54;
+            --danger: #e11d48;       /* Merah elegan untuk penarikan */
+            --success: #10b981;      /* Hijau untuk progress tercapai */
+            --radius-lg: 20px;
+            --radius-md: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Top Bar */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+        }
+
+        .brand span { color: var(--primary); }
+
+        .btn-icon {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-icon:active { transform: scale(0.9); }
+
+        /* Card Utama (Dashboard) */
+        .dashboard-card {
+            background: linear-gradient(145deg, var(--bg-surface) 0%, #1a2333 100%);
+            border-radius: var(--radius-lg);
+            padding: 28px 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Aksen glow di belakang card */
+        .dashboard-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; right: -50%;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, var(--primary) 0%, transparent 70%);
+            opacity: 0.15;
+            filter: blur(40px);
+            z-index: 0;
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .balance-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 24px;
+        }
+
+        /* Karakter & Status */
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(0,0,0,0.2);
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .char-avatar {
+            font-size: 2.5rem;
+            width: 60px;
+            height: 60px;
+            background: var(--bg-deep);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--primary);
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .status-info h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .status-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .level-badge {
+            background: rgba(37, 99, 235, 0.15);
+            color: #60a5fa;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-left: 8px;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            background: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .target-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .target-title { font-weight: 600; color: var(--text-main); }
+        .target-value { color: var(--text-muted); }
+
+        .progress-track {
+            background: rgba(0,0,0,0.3);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #60a5fa);
+            border-radius: 4px;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 0%;
+        }
+
+        .estimation-box {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .estimation-box strong { color: var(--text-main); }
+
+        /* Action Buttons (Setor / Tarik) */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 16px;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active { transform: scale(0.96); }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Modal Overlay (untuk input dan settings) */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: flex-end;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--bg-deep);
+            width: 100%;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 24px;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-top: 1px solid var(--border-color);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title { font-size: 1.1rem; font-weight: 600; }
+
+        /* Form Inputs */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        .amount-display {
+            font-size: 2rem;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .amount-display.withdraw-mode {
+            color: var(--danger);
+        }
+
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .num-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 15px;
+            font-size: 1.2rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+        }
+        
+        .num-btn:active { background: #2e3c54; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Navbar dengan nama K-Duit -->
+        <nav class="top-nav">
+            <div class="brand">
+                <h1>K-<span>Duit</span></h1>
+            </div>
+            <button class="btn-icon" onclick="openSettings()" aria-label="Pengaturan">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+        </nav>
+
+        <!-- Main Dashboard Card -->
+        <div class="dashboard-card">
+            <div class="card-content">
+                <div class="balance-label">Total Saldo</div>
+                <div class="balance-amount" id="ui-balance">Rp 0</div>
+                
+                <div class="status-row">
+                    <div class="char-avatar" id="ui-character">🌱</div>
+                    <div class="status-info">
+                        <h3><span id="ui-rank">Pemula</span> <span class="level-badge">LV <span id="ui-level">1</span></span></h3>
+                        <p id="ui-xp-info">Next level: Rp 50.000</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Tracking -->
+        <div class="progress-section">
+            <div class="target-header">
+                <span class="target-title" id="ui-target-name">Misi Belum Diatur</span>
+                <span class="target-value">Rp <span id="ui-target-amount">0</span></span>
+            </div>
+            
+            <div class="progress-track">
+                <div class="progress-fill" id="ui-progress"></div>
+            </div>
+            
+            <div class="target-header" style="margin-bottom: 0;">
+                <span class="target-value" id="ui-percent">0%</span>
+                <span class="target-value" id="ui-remaining">Sisa: Rp 0</span>
+            </div>
+
+            <div class="estimation-box" id="ui-estimation">
+                Masuk ke pengaturan untuk membuat target tabungan.
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-row">
+            <button class="btn btn-primary" onclick="openTransaction('deposit')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Setor
+            </button>
+            <button class="btn btn-outline" onclick="openTransaction('withdraw')">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Tarik
+            </button>
+        </div>
+
+    </div>
+
+    <!-- MODAL: Transaksi (Setor/Tarik) -->
+    <div class="modal-overlay" id="modal-transaction">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="trans-title">Setor Tabungan</h2>
+                <button class="btn-icon" onclick="closeModals()" style="border:none; background:transparent;">✕</button>
+            </div>
+            
+            <div class="amount-display" id="trans-amount-display">Rp 0</div>
+            
+            <div class="numpad">
+                <button class="num-btn" onclick="addNumpad('1')">1</button>
+                <button class="num-btn" onclick="addNumpad('2')">2</button>
+                <button class="num-btn" onclick="addNumpad('3')">3</button>
+                <button class="num-btn" onclick="addNumpad('4')">4</button>
+                <button class="num-btn" onclick="addNumpad('5')">5</button>
+                <button class="num-btn" onclick="addNumpad('6')">6</button>
+                <button class="num-btn" onclick="addNumpad('7')">7</button>
+                <button class="num-btn" onclick="addNumpad('8')">8</button>
+                <button class="num-btn" onclick="addNumpad('9')">9</button>
+                <button class="num-btn" onclick="addNumpad('000')">000</button>
+                <button class="num-btn" onclick="addNumpad('0')">0</button>
+                <button class="num-btn" onclick="clearNumpad()">C</button>
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%; background: var(--primary);" id="btn-submit-trans" onclick="submitTransaction()">Konfirmasi</button>
+        </div>
+    </div>
+
+    <!-- MODAL: Pengaturan Target -->
+    <div class="modal-overlay" id="modal-settings">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Pengaturan Target</h2>
+                <button class="btn-icon" onclick="closeModals()" style="border:none; background:transparent;">✕</button>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Nama Target Pembelian</label>
+                <input type="text" class="form-control" id="set-name" placeholder="Contoh: Beli Laptop">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Target Nominal (Rp)</label>
+                <input type="number" class="form-control" id="set-goal" placeholder="Contoh: 5000000" inputmode="numeric">
+            </div>
+
+            <div class="action-row" style="margin-bottom: 16px;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Rencana Setor (Rp)</label>
+                    <input type="number" class="form-control" id="set-amount" placeholder="Contoh: 50000" inputmode="numeric">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Frekuensi</label>
+                    <select class="form-control" id="set-cycle">
+                        <option value="1">Harian</option>
+                        <option value="7">Mingguan</option>
+                        <option value="30">Bulanan</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%; margin-bottom: 12px;" onclick="saveSettings()">Simpan Pengaturan</button>
+            <button class="btn btn-outline" style="width: 100%; color: var(--danger); border-color: var(--danger);" onclick="resetData()">Reset Semua Data</button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT / LOGIC -->
+    <script>
+        // --- 1. STATE & INISIALISASI ---
+        const STORAGE_KEY = 'k_duit_data'; // Mengubah storage key agar tidak tercampur versi sebelumnya
+        let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+            balance: 0,
+            targetName: "",
+            targetGoal: 0,
+            plannedAmount: 0,
+            plannedCycle: 1
+        };
+
+        // Transaksi State
+        let currentTransType = 'deposit'; // 'deposit' atau 'withdraw'
+        let currentTransAmount = "";
+
+        const XP_PER_LEVEL = 50000;
+
+        // --- 2. LOGIKA LEVEL & KARAKTER PROFESIONAL ---
+        function calculateLevel(balance) {
+            // Level tidak bisa minus
+            if (balance <= 0) return 1;
+            return Math.floor(balance / XP_PER_LEVEL) + 1;
+        }
+
+        function getCharacter(level) {
+            // Menggunakan emoji yang lebih netral/profesional
+            if (level <= 3) return { emoji: "🌱", name: "Seed Saver" };
+            if (level <= 7) return { emoji: "🌲", name: "Growing Tree" };
+            if (level <= 15) return { emoji: "🦅", name: "Visionary" };
+            if (level <= 25) return { emoji: "💎", name: "Diamond Hand" };
+            return { emoji: "🏛️", name: "Grand Master" }; 
+        }
+
+        // --- 3. UPDATE TAMPILAN (UI) ---
+        function updateUI() {
+            // Saldo
+            document.getElementById('ui-balance').innerText = `Rp ${appData.balance.toLocaleString('id-ID')}`;
+            
+            // Level & Karakter
+            let currentLevel = calculateLevel(appData.balance);
+            let charData = getCharacter(currentLevel);
+            let nextLevelReq = (currentLevel * XP_PER_LEVEL) - appData.balance;
+            if(nextLevelReq < 0) nextLevelReq = 0;
+
+            document.getElementById('ui-level').innerText = currentLevel;
+            document.getElementById('ui-character').innerText = charData.emoji;
+            document.getElementById('ui-rank').innerText = charData.name;
+            document.getElementById('ui-xp-info').innerText = `Sisa ke Lv.${currentLevel + 1}: Rp ${nextLevelReq.toLocaleString('id-ID')}`;
+
+            // Target & Progress
+            document.getElementById('ui-target-name').innerText = appData.targetName || "Target Belum Diatur";
+            document.getElementById('ui-target-amount').innerText = (appData.targetGoal || 0).toLocaleString('id-ID');
+
+            let progressPercent = 0;
+            let remaini
